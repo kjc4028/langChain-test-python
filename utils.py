@@ -1,4 +1,5 @@
 import os
+from typing import List
 import cv2
 import numpy as np
 
@@ -15,10 +16,14 @@ class ReceiptInfo(BaseModel):
     menu_name: str = Field(description="메뉴명 (예: OOO김밥, OO라면, OO비빔밥, OO볶음밥)")
     menu_cnt: str = Field(description="수량 (예: 1, 2, 20 숫자형 문자)")
     menu_price: str = Field(description="금액 (예: 1,000, 2,500 금액으로 추출시 ,는 제외 처리)")
-    
+
+class ReceiptList(BaseModel):
+    receipts: List[ReceiptInfo]
+        
 # 2. Hugging Face 기반 LangChain 대화 함수 정의
 def ask_huggingface(question: str) -> str:
-    repo_id = "meta-llama/Meta-Llama-3-8B-Instruct"
+    # repo_id = "meta-llama/Meta-Llama-3-8B-Instruct"
+    repo_id = "moonshotai/Kimi-K3"
     
     # 1. 기본 엔드포인트 생성 (task 명시)
     llm = HuggingFaceEndpoint(
@@ -43,7 +48,8 @@ def ask_huggingface(question: str) -> str:
 
 # 2. LangChain 파이프라인 초기화 (서버 가동 시 1회만 생성)
 def init_langchain_chain():
-    repo_id = "meta-llama/Meta-Llama-3-8B-Instruct"
+    # repo_id = "meta-llama/Meta-Llama-3-8B-Instruct"
+    repo_id = "moonshotai/Kimi-K3"
     
     # Endpoint 단에서는 호환성을 위해 속성을 최소화합니다.
     llm = HuggingFaceEndpoint(
@@ -57,11 +63,13 @@ def init_langchain_chain():
     # 허깅페이스 API가 원하는 패킷 형태로 강제 변환하여 전달합니다.
     chat_model = ChatHuggingFace(llm=llm)
     
-    parser = JsonOutputParser(pydantic_object=ReceiptInfo)
+    parser = JsonOutputParser(pydantic_object=ReceiptList)
     
     # 대화형 프롬프트 형태로 레이아웃 변경
     prompt = ChatPromptTemplate.from_messages([
         ("system",         "당신은 메뉴주문 분석 전문가입니다. 제공된 메뉴주문표 텍스트에서 필요한 정보를 정확히 추출하세요.\n"+
+        "각 행은 // 로 구분됩니다.\n"+
+        "각 항목은 !! 로 구분됩니다.\n"+
         "반드시 아래의 JSON 포맷 형식만을 준수하여 답변해야 하며, 추가적인 설명이나 인사말은 절대 포함하지 마세요.\n\n"+
         "메뉴명, 수량, 금액 형식이다. 숫자값은 ,(콤마)를 제거한 숫자만 추출한다.\n"+
         "포맷 지시사항:\n{format_instructions}\n\n"+

@@ -120,14 +120,14 @@ def analyze_receipt():
 
         rows = ocr_table_rows(image)
 
-        receipt_text = ""
+        receipt_text = ''
 
         for r in rows:
             app.logger.info(f"{r}")
             receipt_text += (
-                f"{r['menu'] or '-'} "
-                f"{r['qty'] or '-'} "
-                f"{r['price'] or '-'}\n"
+                f"{r['menu'] or '-'}!!"
+                f"{r['qty'] or '-'}!!"
+                f"{r['price'] or '-'}//"
             )
 
         app.logger.info(f"--- [OCR 추출 결과] ---\n{receipt_text}\n----------------------")
@@ -135,7 +135,7 @@ def analyze_receipt():
         # Step 2: 추출된 날것의 텍스트를 LangChain 체인에 입력하여 정제
         # LLM이 텍스트를 분석하여 내부적으로 파싱한 뒤 파이썬 딕셔너리(Dict) 형태로 반환합니다.
         ai_analysis_result = receipt_chain.invoke({"receipt_text": receipt_text})
-
+        app.logger.info(f"--- [AI Dict 변환 결과] ---\n{ai_analysis_result}\n----------------------")
         # Step 3: 최종 가공된 깔끔한 결과 반환
         return jsonify({
             "status": "success",
