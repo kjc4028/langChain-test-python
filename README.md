@@ -53,7 +53,13 @@ OCR 요청한 메뉴주문표와 OCR 결과
 
 OCR 추출텍스트데이터
 
+[초기]
+
 <img width="561" height="185" alt="orc추출텍스트데이터" src="https://github.com/user-attachments/assets/a7397acd-4fa3-455c-85c7-5185c5fb6d87" />
+
+[개선]
+
+<img width="1054" height="179" alt="image" src="https://github.com/user-attachments/assets/ed825843-9b5d-4a0b-bd94-3ae24a2fc53b" />
 
 ###문제해결
 - 표(Table) 형태의 메뉴주문표 이미지 인식 시 발생하는 문자 오추출 문제를 해결하여 시스템 파이프라인의 데이터 정밀도 확보
